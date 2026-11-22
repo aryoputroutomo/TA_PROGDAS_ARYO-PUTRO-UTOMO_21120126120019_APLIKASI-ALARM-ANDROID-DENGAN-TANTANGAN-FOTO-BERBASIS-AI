@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:background="#101827"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="WakeCheck"
+        android:textColor="#FFFFFF"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        android:layout_marginTop="55dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Wake up. Get moving. Stay awake."
+        android:textColor="#AAB7CC"
+        android:textSize="14sp"
+        android:layout_marginTop="8dp" />
+
+    <TextView
+        android:id="@+id/tvAlarmTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="07:00"
+        android:textColor="#FFFFFF"
+        android:textSize="64sp"
+        android:textStyle="bold"
+        android:layout_marginTop="90dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Your next wake-up alarm"
+        android:textColor="#AAB7CC"
+        android:textSize="14sp"
+        android:layout_marginTop="4dp" />
+
+    <Button
+        android:id="@+id/btnSetAlarm"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:text="SET ALARM"
+        android:textSize="16sp"
+        android:layout_marginTop="65dp"
+        android:backgroundTint="#3978F6"
+        android:textColor="#FFFFFF" />
+
+    <Button
+        android:id="@+id/btnMission"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:text="MISSION PREVIEW"
+        android:textSize="16sp"
+        android:layout_marginTop="14dp"
+        android:backgroundTint="#26364D"
+        android:textColor="#FFFFFF" />
+
+</LinearLayout>
