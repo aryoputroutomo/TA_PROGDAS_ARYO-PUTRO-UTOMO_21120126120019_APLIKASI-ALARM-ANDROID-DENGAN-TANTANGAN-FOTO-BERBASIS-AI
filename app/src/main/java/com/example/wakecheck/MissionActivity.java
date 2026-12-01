@@ -3,6 +3,7 @@ package com.example.wakecheck;
 
 import android.os.Bundle;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -30,12 +31,23 @@ public class MissionActivity extends AppCompatActivity {
 
     private static final int TOTAL_MISSIONS = 5;
 
+    // Penyimpanan jumlah percobaan foto
+    public static final String PREF_NAME = "WakeCheckMissionPrefs";
+    public static final String KEY_FAILED_PREFIX = "failed_attempts_";
+
+    private SharedPreferences missionPrefs;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_mission);
+
+        missionPrefs = getSharedPreferences(
+                PREF_NAME,
+                MODE_PRIVATE
+        );
 
         ViewCompat.setOnApplyWindowInsetsListener(
                 findViewById(R.id.main), (v, insets) -> {
@@ -83,6 +95,13 @@ public class MissionActivity extends AppCompatActivity {
 
                     if (result.getResultCode() == RESULT_OK) {
 
+                        // Hapus penghitung target yang berhasil
+                        String completedTarget = missionQueue.peek();
+
+                        if (completedTarget != null) {
+                            resetFailedAttempts(completedTarget);
+                        }
+
                         // Hapus target hanya setelah berhasil
                         missionQueue.poll();
 
@@ -129,6 +148,22 @@ public class MissionActivity extends AppCompatActivity {
         // Menghitung nomor misi berdasarkan isi Queue
         missionNumber = TOTAL_MISSIONS - missionQueue.size() + 1;
 
+        // Pastikan penghitung tersedia untuk target ini.
+        // Jika target baru, mulai dari nol.
+        String activeTarget = missionPrefs.getString(
+                "active_target",
+                ""
+        );
+
+        if (!currentTarget.equals(activeTarget)) {
+
+            resetFailedAttempts(currentTarget);
+
+            missionPrefs.edit()
+                    .putString("active_target", currentTarget)
+                    .apply();
+        }
+
         tvMissionDescription.setText(
                 "MISSION " + missionNumber + " OF " +
                         TOTAL_MISSIONS + "\n\n" +
@@ -146,5 +181,13 @@ public class MissionActivity extends AppCompatActivity {
         intent.putExtra("totalMissions", TOTAL_MISSIONS);
 
         cameraLauncher.launch(intent);
+    }
+
+    // Mengatur ulang jumlah kegagalan target
+    private void resetFailedAttempts(String target) {
+
+        missionPrefs.edit()
+                .remove(KEY_FAILED_PREFIX + target)
+                .apply();
     }
 }

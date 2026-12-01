@@ -1,6 +1,8 @@
 
 package com.example.wakecheck;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -14,6 +16,8 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.io.File;
@@ -33,8 +37,14 @@ public class DetectionActivity extends AppCompatActivity {
 
     private YOLODetector yoloDetector;
 
+    private SharedPreferences missionPrefs;
+
+    private ActivityResultLauncher<Intent> mathChallengeLauncher;
+
     private final ExecutorService executor =
             Executors.newSingleThreadExecutor();
+
+    private static final int MAX_FAILED_ATTEMPTS = 3;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +61,38 @@ public class DetectionActivity extends AppCompatActivity {
             missionTarget = "laptop";
         }
 
+        missionPrefs = getSharedPreferences(
+                MissionActivity.PREF_NAME,
+                MODE_PRIVATE
+        );
+
+        mathChallengeLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK) {
+
+                        // Math Challenge berhasil.
+                        // Teruskan keberhasilan ke Activity sebelumnya.
+
+                        missionPrefs.edit()
+                                .remove(
+                                        MissionActivity.KEY_FAILED_PREFIX
+                                                + missionTarget
+                                )
+                                .apply();
+
+                        setResult(RESULT_OK);
+                        finish();
+
+                    } else {
+                        tvDetectionStatus.setText(
+                                "Math Challenge belum selesai.\n\n" +
+                                        "Kamu masih bisa mencoba tantangan lagi."
+                        );
+                    }
+                }
+        );
+
         if (photoPath != null) {
 
             File photoFile = new File(photoPath);
@@ -62,7 +104,8 @@ public class DetectionActivity extends AppCompatActivity {
                 );
 
                 tvDetectionStatus.setText(
-                        "Target misi: " + missionTarget.toUpperCase(Locale.ROOT) +
+                        "Target misi: " +
+                                missionTarget.toUpperCase(Locale.ROOT) +
                                 "\nFoto berhasil dimuat.\nMemuat model AI..."
                 );
 
@@ -203,24 +246,35 @@ public class DetectionActivity extends AppCompatActivity {
 
                     tvDetectionStatus.setText(finalResult);
 
-                    // JIKA TARGET BERHASIL DITEMUKAN
                     if (missionCompleted) {
+
+                        // TARGET DITEMUKAN
+
+                        missionPrefs.edit()
+                                .remove(
+                                        MissionActivity.KEY_FAILED_PREFIX
+                                                + missionTarget
+                                )
+                                .apply();
 
                         Toast.makeText(
                                 DetectionActivity.this,
-                                "Misi berhasil! Alarm dihentikan.",
+                                "Misi berhasil!",
                                 Toast.LENGTH_LONG
                         ).show();
 
-                        // Mengirim RESULT_OK ke Activity sebelumnya
                         setResult(RESULT_OK);
 
-                        // Menutup halaman deteksi
-                        // dan meneruskan hasil keberhasilan
                         new Handler(Looper.getMainLooper()).postDelayed(
                                 this::finish,
                                 1500
                         );
+
+                    } else {
+
+                        // TARGET TIDAK DITEMUKAN
+
+                        handleFailedAttempt();
                     }
                 }
             });
@@ -240,6 +294,55 @@ public class DetectionActivity extends AppCompatActivity {
             if (bitmap != null && !bitmap.isRecycled()) {
                 bitmap.recycle();
             }
+        }
+    }
+
+    private void handleFailedAttempt() {
+
+        String key = MissionActivity.KEY_FAILED_PREFIX
+                + missionTarget;
+
+        int failedAttempts = missionPrefs.getInt(key, 0) + 1;
+
+        missionPrefs.edit()
+                .putInt(key, failedAttempts)
+                .apply();
+
+        if (failedAttempts >= MAX_FAILED_ATTEMPTS) {
+
+            tvDetectionStatus.setText(
+                    "TARGET TIDAK DITEMUKAN.\n\n" +
+                            "Kamu sudah gagal 3 kali.\n" +
+                            "Beralih ke Math Challenge..."
+            );
+
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+
+                if (!isFinishing() && !isDestroyed()) {
+
+                    Intent intent = new Intent(
+                            DetectionActivity.this,
+                            MathChallengeActivity.class
+                    );
+
+                    intent.putExtra("missionTarget", missionTarget);
+
+                    mathChallengeLauncher.launch(intent);
+                }
+
+            }, 1200);
+
+        } else {
+
+            int remainingAttempts =
+                    MAX_FAILED_ATTEMPTS - failedAttempts;
+
+            tvDetectionStatus.append(
+                    "\n\nPercobaan gagal: " +
+                            failedAttempts + "/" + MAX_FAILED_ATTEMPTS +
+                            "\nSilakan foto ulang." +
+                            "\nKesempatan tersisa: " + remainingAttempts
+            );
         }
     }
 
