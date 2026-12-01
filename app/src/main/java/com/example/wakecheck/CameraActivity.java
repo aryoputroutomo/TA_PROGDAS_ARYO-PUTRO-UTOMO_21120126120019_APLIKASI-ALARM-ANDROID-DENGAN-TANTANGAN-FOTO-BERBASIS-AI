@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.view.View;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -25,6 +26,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 
 import java.io.File;
 import java.util.concurrent.ExecutionException;
+import java.util.Locale;
 
 public class CameraActivity extends AppCompatActivity {
 
@@ -32,6 +34,13 @@ public class CameraActivity extends AppCompatActivity {
     private ImageCapture imageCapture;
 
     private String missionTarget;
+
+    private int missionNumber;
+    private int totalMissions;
+
+    private TextView tvMissionProgress;
+    private TextView tvMissionTarget;
+    private TextView tvMissionInstruction;
 
     private ActivityResultLauncher<String> cameraPermissionLauncher;
     private ActivityResultLauncher<Intent> photoPreviewLauncher;
@@ -43,7 +52,24 @@ public class CameraActivity extends AppCompatActivity {
 
         viewFinder = findViewById(R.id.viewFinder);
 
+        // Menerima informasi misi dari MissionActivity
         missionTarget = getIntent().getStringExtra("missionTarget");
+
+        missionNumber = getIntent().getIntExtra(
+                "missionNumber", 1
+        );
+
+        totalMissions = getIntent().getIntExtra(
+                "totalMissions", 5
+        );
+
+        // Menghubungkan komponen kartu misi
+        tvMissionProgress = findViewById(R.id.tvMissionProgress);
+        tvMissionTarget = findViewById(R.id.tvMissionTarget);
+        tvMissionInstruction = findViewById(R.id.tvMissionInstruction);
+
+        // Menampilkan informasi misi
+        displayMissionInformation();
 
         // Menerima hasil dari PhotoPreviewActivity
         photoPreviewLauncher = registerForActivityResult(
@@ -80,10 +106,62 @@ public class CameraActivity extends AppCompatActivity {
         if (ContextCompat.checkSelfPermission(
                 this, Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED) {
+
             startCamera();
+
         } else {
             cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
         }
+    }
+
+    // Menampilkan informasi target pada kartu misi
+    private void displayMissionInformation() {
+
+        if (missionTarget == null || missionTarget.isEmpty()) {
+            missionTarget = "laptop";
+        }
+
+        String targetName = missionTarget.toUpperCase(Locale.ROOT);
+
+        tvMissionProgress.setText(
+                "MISSION " + missionNumber + "/" + totalMissions
+        );
+
+        tvMissionTarget.setText(
+                "FOTO " + targetName
+        );
+
+        String instruction;
+
+        switch (missionTarget.toLowerCase(Locale.ROOT)) {
+
+            case "laptop":
+                instruction = "Arahkan kamera ke laptop, lalu ambil foto.";
+                break;
+
+            case "chair":
+                instruction = "Arahkan kamera ke kursi, lalu ambil foto.";
+                break;
+
+            case "mouse":
+                instruction = "Arahkan kamera ke mouse, lalu ambil foto.";
+                break;
+
+            case "bottle":
+                instruction = "Arahkan kamera ke botol, lalu ambil foto.";
+                break;
+
+            case "cup":
+                instruction = "Arahkan kamera ke cangkir, lalu ambil foto.";
+                break;
+
+            default:
+                instruction = "Arahkan kamera ke " + targetName +
+                        ", lalu ambil foto.";
+                break;
+        }
+
+        tvMissionInstruction.setText(instruction);
     }
 
     private void startCamera() {

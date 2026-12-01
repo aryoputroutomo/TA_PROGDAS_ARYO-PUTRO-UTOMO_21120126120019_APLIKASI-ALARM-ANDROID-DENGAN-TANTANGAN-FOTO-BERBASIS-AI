@@ -13,49 +13,96 @@
         android:layout_height="match_parent"
         app:scaleType="fillCenter" />
 
-    <!-- TOP INFORMATION -->
+    <!-- COMPACT TOP HEADER -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:padding="16dp"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp"
         android:background="#CC101820">
 
-        <Button
-            android:id="@+id/btnBackCamera"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:padding="0dp"
-            android:text="‹"
-            android:textSize="32sp"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#263746" />
+        <!-- BACK BUTTON -->
+        <FrameLayout
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/shutter_outer">
 
+            <Button
+                android:id="@+id/btnBackCamera"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                android:gravity="center"
+                android:text="‹"
+                android:textSize="30sp"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#263746"
+                android:stateListAnimator="@null"
+                android:contentDescription="Kembali" />
+
+        </FrameLayout>
+
+        <!-- BRAND AND MISSION INFO -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:layout_marginStart="16dp">
+            android:layout_marginStart="12dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="WAKECHECK"
                 android:textColor="#FFFFFF"
-                android:textSize="18sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="PHOTO MISSION"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="2dp">
+
+                <TextView
+                    android:id="@+id/tvMissionProgress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="MISSION 1/5"
+                    android:textColor="#55D6E8"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvMissionTarget"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="FOTO LAPTOP"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:layout_marginStart="9dp" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvMissionInstruction"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Arahkan kamera ke laptop, lalu ambil foto."
                 android:textColor="#B8C7D1"
-                android:textSize="12sp" />
+                android:textSize="10sp"
+                android:layout_marginTop="2dp" />
 
         </LinearLayout>
 
@@ -64,7 +111,7 @@
     <!-- BOTTOM CAMERA CONTROLS -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="150dp"
+        android:layout_height="135dp"
         android:layout_gravity="bottom"
         android:orientation="vertical"
         android:gravity="center"
@@ -73,22 +120,22 @@
         <!-- SHUTTER BUTTON -->
         <FrameLayout
             android:id="@+id/btnCapturePhoto"
-            android:layout_width="82dp"
-            android:layout_height="82dp"
+            android:layout_width="76dp"
+            android:layout_height="76dp"
             android:background="@drawable/shutter_outer"
             android:clickable="true"
             android:focusable="true"
             android:contentDescription="Ambil foto">
 
             <View
-                android:layout_width="58dp"
-                android:layout_height="58dp"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
                 android:layout_gravity="center"
                 android:background="@drawable/shutter_inner" />
 
             <View
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_gravity="center"
                 android:background="@drawable/shutter_core" />
 
@@ -99,9 +146,9 @@
             android:layout_height="wrap_content"
             android:text="TAKE PHOTO"
             android:textColor="#FFFFFF"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold"
-            android:layout_marginTop="8dp" />
+            android:layout_marginTop="6dp" />
 
     </LinearLayout>
 

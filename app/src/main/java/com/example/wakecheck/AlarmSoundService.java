@@ -11,7 +11,9 @@ import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 
 import androidx.core.app.NotificationCompat;
 
@@ -20,7 +22,20 @@ public class AlarmSoundService extends Service {
     private static final String CHANNEL_ID = "wakecheck_service";
     private static final int NOTIFICATION_ID = 2001;
 
+    // Durasi alarm: 5 menit
+    private static final long ALARM_DURATION = 5 * 60 * 1000;
+
     private MediaPlayer mediaPlayer;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+
+    private boolean timerStarted = false;
+    private boolean alarmExpired = false;
+
+    private final Runnable stopAlarmRunnable = () -> {
+        alarmExpired = true;
+        stopSelf();
+    };
 
     @Override
     public void onCreate() {
@@ -62,8 +77,14 @@ public class AlarmSoundService extends Service {
             startForeground(NOTIFICATION_ID, notification);
         }
 
+        // Timer hanya dimulai satu kali.
+        if (!timerStarted) {
+            timerStarted = true;
+            handler.postDelayed(stopAlarmRunnable, ALARM_DURATION);
+        }
+
         // Jangan membuat pemutar baru jika alarm sudah berjalan.
-        if (mediaPlayer == null) {
+        if (mediaPlayer == null && !alarmExpired) {
             playAlarm();
         }
 
@@ -102,7 +123,13 @@ public class AlarmSoundService extends Service {
 
             mediaPlayer.setLooping(true);
 
-            mediaPlayer.setOnPreparedListener(mp -> mp.start());
+            mediaPlayer.setOnPreparedListener(mp -> {
+                if (!alarmExpired && mediaPlayer == mp) {
+                    mp.start();
+                } else {
+                    releaseMediaPlayer();
+                }
+            });
 
             mediaPlayer.setOnErrorListener((mp, what, extra) -> {
                 releaseMediaPlayer();
@@ -156,6 +183,7 @@ public class AlarmSoundService extends Service {
 
     @Override
     public void onDestroy() {
+        handler.removeCallbacks(stopAlarmRunnable);
         releaseMediaPlayer();
         super.onDestroy();
     }

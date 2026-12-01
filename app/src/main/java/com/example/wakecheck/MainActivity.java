@@ -31,11 +31,15 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        preferences = getSharedPreferences("WakeCheckPrefs", MODE_PRIVATE);
+        preferences = getSharedPreferences(
+                "WakeCheckPrefs",
+                MODE_PRIVATE
+        );
 
         selectedHour = preferences.getInt("alarmHour", 7);
         selectedMinute = preferences.getInt("alarmMinute", 0);
 
+        // Permission notifikasi Android 13+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                         != PackageManager.PERMISSION_GRANTED) {
@@ -50,19 +54,14 @@ public class MainActivity extends AppCompatActivity {
         Button btnMission = findViewById(R.id.btnMission);
         TextView tvAlarmTime = findViewById(R.id.tvAlarmTime);
 
-        String savedTime = String.format(
-                Locale.getDefault(),
-                "%02d:%02d",
-                selectedHour,
-                selectedMinute
-        );
+        // Menampilkan waktu alarm tersimpan
+        updateAlarmTime(tvAlarmTime);
 
-        tvAlarmTime.setText(savedTime);
-
+        // Tombol SET ALARM
         btnSetAlarm.setOnClickListener(v -> {
 
-            TimePickerDialog timePicker = new TimePickerDialog(
-                    this,
+            new TimePickerDialog(
+                    MainActivity.this,
                     (view, hourOfDay, minute) -> {
 
                         String selectedTime = String.format(
@@ -75,6 +74,7 @@ public class MainActivity extends AppCompatActivity {
                         selectedHour = hourOfDay;
                         selectedMinute = minute;
 
+                        // Simpan waktu alarm
                         preferences.edit()
                                 .putInt("alarmHour", selectedHour)
                                 .putInt("alarmMinute", selectedMinute)
@@ -82,31 +82,48 @@ public class MainActivity extends AppCompatActivity {
 
                         tvAlarmTime.setText(selectedTime);
 
+                        // Jadwalkan alarm
                         setAlarm(selectedHour, selectedMinute);
 
                         Toast.makeText(
-                                this,
+                                MainActivity.this,
                                 "Jam alarm dipilih: " + selectedTime,
                                 Toast.LENGTH_SHORT
                         ).show();
+
                     },
                     selectedHour,
                     selectedMinute,
                     true
-            );
-
-            timePicker.show();
+            ).show();
         });
 
+        // Tombol MISSION PREVIEW
         btnMission.setOnClickListener(v -> {
+
             Toast.makeText(
-                    this,
+                    MainActivity.this,
                     "Misi WakeCheck segera hadir!",
                     Toast.LENGTH_SHORT
             ).show();
+
         });
     }
 
+    // Memperbarui tampilan jam
+    private void updateAlarmTime(TextView tvAlarmTime) {
+
+        String savedTime = String.format(
+                Locale.getDefault(),
+                "%02d:%02d",
+                selectedHour,
+                selectedMinute
+        );
+
+        tvAlarmTime.setText(savedTime);
+    }
+
+    // Menjadwalkan alarm
     @SuppressLint("ScheduleExactAlarm")
     private void setAlarm(int hour, int minute) {
 
@@ -114,15 +131,20 @@ public class MainActivity extends AppCompatActivity {
                 (AlarmManager) getSystemService(ALARM_SERVICE);
 
         if (alarmManager == null) {
+
             Toast.makeText(
                     this,
                     "AlarmManager tidak tersedia!",
                     Toast.LENGTH_LONG
             ).show();
+
             return;
         }
 
-        Intent intent = new Intent(this, AlarmReceiver.class);
+        Intent intent = new Intent(
+                this,
+                AlarmReceiver.class
+        );
 
         PendingIntent pendingIntent = PendingIntent.getBroadcast(
                 this,
@@ -145,11 +167,13 @@ public class MainActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
 
             if (!alarmManager.canScheduleExactAlarms()) {
+
                 Toast.makeText(
                         this,
                         "Izin alarm tepat belum diberikan!",
                         Toast.LENGTH_LONG
                 ).show();
+
                 return;
             }
 

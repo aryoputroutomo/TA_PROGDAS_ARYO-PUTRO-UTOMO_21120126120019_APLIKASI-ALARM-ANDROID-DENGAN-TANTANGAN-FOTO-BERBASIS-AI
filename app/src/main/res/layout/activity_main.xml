@@ -1,66 +1,171 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center_horizontal"
-    android:background="#101827"
-    android:padding="24dp">
+    android:background="#071426"
+    android:fillViewport="true"
+    android:scrollbars="none">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="WakeCheck"
-        android:textColor="#FFFFFF"
-        android:textSize="30sp"
-        android:textStyle="bold"
-        android:layout_marginTop="55dp" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Wake up. Get moving. Stay awake."
-        android:textColor="#AAB7CC"
-        android:textSize="14sp"
-        android:layout_marginTop="8dp" />
-
-    <TextView
-        android:id="@+id/tvAlarmTime"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="07:00"
-        android:textColor="#FFFFFF"
-        android:textSize="64sp"
-        android:textStyle="bold"
-        android:layout_marginTop="90dp" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Your next wake-up alarm"
-        android:textColor="#AAB7CC"
-        android:textSize="14sp"
-        android:layout_marginTop="4dp" />
-
-    <Button
-        android:id="@+id/btnSetAlarm"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:text="SET ALARM"
-        android:textSize="16sp"
-        android:layout_marginTop="65dp"
-        android:backgroundTint="#3978F6"
-        android:textColor="#FFFFFF" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
 
-    <Button
-        android:id="@+id/btnMission"
-        android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:text="MISSION PREVIEW"
-        android:textSize="16sp"
-        android:layout_marginTop="14dp"
-        android:backgroundTint="#26364D"
-        android:textColor="#FFFFFF" />
+        <!-- HEADER -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="25dp">
 
-</LinearLayout>
+            <TextView
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:gravity="center"
+                android:text="◷"
+                android:textSize="38sp"
+                android:textColor="#55D6E8"
+                android:background="#162B40" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_marginStart="13dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="WakeCheck"
+                    android:textColor="#FFFFFF"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Wake up. Get moving. Stay awake."
+                    android:textColor="#91AFC9"
+                    android:textSize="11sp" />
+
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- GREETING -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="45dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="READY FOR TOMORROW?"
+                android:textColor="#55D6E8"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.12" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Your morning\nstarts here."
+                android:textColor="#FFFFFF"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:layout_marginTop="8dp" />
+
+        </LinearLayout>
+
+        <!-- ALARM CARD -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="22dp"
+            android:layout_marginTop="28dp"
+            android:background="@drawable/bg_alarm_card">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="◷   NEXT WAKE-UP ALARM"
+                android:textColor="#55D6E8"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.06" />
+
+            <TextView
+                android:id="@+id/tvAlarmTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="07:00"
+                android:textColor="#FFFFFF"
+                android:textSize="68sp"
+                android:textStyle="bold"
+                android:fontFamily="sans"
+                android:layout_marginTop="12dp" />
+
+            <View
+                android:layout_width="55dp"
+                android:layout_height="3dp"
+                android:background="#55D6E8"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Set your time. Own your morning."
+                android:textColor="#AABCD0"
+                android:textSize="12sp"
+                android:layout_marginTop="12dp" />
+
+        </LinearLayout>
+
+        <!-- SET ALARM -->
+        <Button
+            android:id="@+id/btnSetAlarm"
+            android:layout_width="match_parent"
+            android:layout_height="62dp"
+            android:layout_marginTop="30dp"
+            android:background="@drawable/bg_button_secondary"
+            android:text="SET ALARM     ›"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:stateListAnimator="@null" />
+
+        <!-- MISSION PREVIEW -->
+        <Button
+            android:id="@+id/btnMission"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_button_secondary"
+            android:text="☷     MISSION PREVIEW     ›"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:stateListAnimator="@null" />
+
+        <!-- FOOTER -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="W A K E   U P   W I T H   P U R P O S E"
+            android:textColor="#718DAA"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:layout_marginTop="38dp"
+            android:layout_marginBottom="25dp" />
+
+    </LinearLayout>
+
+</ScrollView>
