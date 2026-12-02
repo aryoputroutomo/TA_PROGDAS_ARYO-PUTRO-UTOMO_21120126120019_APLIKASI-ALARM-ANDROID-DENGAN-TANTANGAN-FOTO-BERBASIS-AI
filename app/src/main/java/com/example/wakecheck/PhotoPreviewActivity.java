@@ -5,8 +5,10 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.Toast;
 import android.net.Uri;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
@@ -21,6 +23,22 @@ public class PhotoPreviewActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Mengunci tombol Back Android
+        getOnBackPressedDispatcher().addCallback(
+                this,
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        Toast.makeText(
+                                PhotoPreviewActivity.this,
+                                "Silakan pilih Retake atau Continue!",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                }
+        );
+
         setContentView(R.layout.activity_photo_preview);
 
         ImageView ivPhotoPreview = findViewById(R.id.ivPhotoPreview);
@@ -41,16 +59,19 @@ public class PhotoPreviewActivity extends AppCompatActivity {
                 }
         );
 
+        // Menampilkan foto hasil pengambilan kamera
         if (photoPath != null) {
             ivPhotoPreview.setImageURI(
                     Uri.fromFile(new java.io.File(photoPath))
             );
         }
 
+        // Mengambil foto ulang
         btnRetake.setOnClickListener(v -> {
             finish();
         });
 
+        // Melanjutkan foto ke proses deteksi YOLO
         btnContinue.setOnClickListener(v -> {
 
             Intent intent = new Intent(

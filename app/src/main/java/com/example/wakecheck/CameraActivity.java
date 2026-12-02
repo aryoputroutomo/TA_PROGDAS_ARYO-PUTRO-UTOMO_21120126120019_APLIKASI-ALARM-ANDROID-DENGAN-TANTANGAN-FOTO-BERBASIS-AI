@@ -11,6 +11,7 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
@@ -48,6 +49,22 @@ public class CameraActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Mengunci tombol Back Android
+        getOnBackPressedDispatcher().addCallback(
+                this,
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        Toast.makeText(
+                                CameraActivity.this,
+                                "Selesaikan misi foto terlebih dahulu!",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                }
+        );
+
         setContentView(R.layout.activity_camera);
 
         viewFinder = findViewById(R.id.viewFinder);
@@ -88,10 +105,11 @@ public class CameraActivity extends AppCompatActivity {
                     if (isGranted) {
                         startCamera();
                     } else {
-                        Toast.makeText(this,
-                                "Izin kamera diperlukan",
-                                Toast.LENGTH_SHORT).show();
-                        finish();
+                        Toast.makeText(
+                                this,
+                                "Izin kamera diperlukan. Aktifkan izin kamera untuk melanjutkan misi.",
+                                Toast.LENGTH_LONG
+                        ).show();
                     }
                 }
         );
@@ -99,18 +117,37 @@ public class CameraActivity extends AppCompatActivity {
         Button btnBackCamera = findViewById(R.id.btnBackCamera);
         View btnCapturePhoto = findViewById(R.id.btnCapturePhoto);
 
-        btnBackCamera.setOnClickListener(v -> finish());
+        // Menyembunyikan tombol kembali
+        btnBackCamera.setVisibility(View.GONE);
 
-        btnCapturePhoto.setOnClickListener(v -> takePhoto());
+        // Tombol foto tetap berfungsi
+        btnCapturePhoto.setOnClickListener(v -> {
+
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED) {
+
+                takePhoto();
+
+            } else {
+                cameraPermissionLauncher.launch(
+                        Manifest.permission.CAMERA
+                );
+            }
+        });
 
         if (ContextCompat.checkSelfPermission(
-                this, Manifest.permission.CAMERA
+                this,
+                Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED) {
 
             startCamera();
 
         } else {
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+            cameraPermissionLauncher.launch(
+                    Manifest.permission.CAMERA
+            );
         }
     }
 
@@ -199,9 +236,11 @@ public class CameraActivity extends AppCompatActivity {
                 );
 
             } catch (ExecutionException | InterruptedException e) {
-                Toast.makeText(this,
+                Toast.makeText(
+                        this,
                         "Gagal membuka kamera",
-                        Toast.LENGTH_SHORT).show();
+                        Toast.LENGTH_SHORT
+                ).show();
             }
 
         }, ContextCompat.getMainExecutor(this));
@@ -210,9 +249,11 @@ public class CameraActivity extends AppCompatActivity {
     private void takePhoto() {
 
         if (imageCapture == null) {
-            Toast.makeText(this,
+            Toast.makeText(
+                    this,
                     "Kamera belum siap",
-                    Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
@@ -224,9 +265,11 @@ public class CameraActivity extends AppCompatActivity {
         }
 
         if (!photoDirectory.exists() && !photoDirectory.mkdirs()) {
-            Toast.makeText(this,
+            Toast.makeText(
+                    this,
                     "Gagal membuat folder foto",
-                    Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
@@ -268,9 +311,11 @@ public class CameraActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(ImageCaptureException exception) {
-                        Toast.makeText(CameraActivity.this,
+                        Toast.makeText(
+                                CameraActivity.this,
                                 "Gagal mengambil foto",
-                                Toast.LENGTH_SHORT).show();
+                                Toast.LENGTH_SHORT
+                        ).show();
                     }
                 }
         );

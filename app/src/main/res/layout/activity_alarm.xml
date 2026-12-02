@@ -4,38 +4,96 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="24dp"
+    android:padding="28dp"
     android:background="#101820">
 
+    <!-- Header -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="WAKECHECK"
-        android:textSize="32sp"
+        android:textSize="30sp"
         android:textStyle="bold"
-        android:textColor="#FFFFFF"/>
+        android:letterSpacing="0.15"
+        android:textColor="#55D6E8" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="WAKTUNYA BANGUN!"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:textColor="#FFFFFF"
-        android:layout_marginTop="32dp"/>
+        android:text="YOUR MORNING STARTS NOW"
+        android:textSize="10sp"
+        android:letterSpacing="0.18"
+        android:textColor="#8FA5B8"
+        android:layout_marginTop="8dp" />
 
+    <!-- Main Card -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="26dp"
+        android:layout_marginTop="55dp"
+        android:background="#192B3D">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="WAKE UP!"
+            android:textSize="30sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:letterSpacing="0.08" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="WAKTUNYA BANGUN!"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#55D6E8"
+            android:layout_marginTop="12dp" />
+
+        <View
+            android:layout_width="55dp"
+            android:layout_height="2dp"
+            android:background="#55D6E8"
+            android:layout_marginTop="22dp"
+            android:layout_marginBottom="22dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Selesaikan misi foto untuk menghentikan alarm dan memulai harimu."
+            android:textSize="14sp"
+            android:textColor="#B8C7D9"
+            android:gravity="center"
+            android:lineSpacingExtra="5dp" />
+
+    </LinearLayout>
+
+    <!-- Start Mission Button -->
     <Button
         android:id="@+id/btnStartMission"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="START MISSION"
-        android:layout_marginTop="40dp"/>
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.08"
+        android:textColor="#101820"
+        android:backgroundTint="#55D6E8"
+        android:layout_marginTop="35dp"
+        android:elevation="4dp" />
 
-    <Button
-        android:id="@+id/btnStopAlarm"
-        android:layout_width="match_parent"
+    <!-- Footer -->
+    <TextView
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="STOP ALARM"
-        android:layout_marginTop="48dp"/>
+        android:text="NO SNOOZE. JUST ACTION."
+        android:textSize="10sp"
+        android:textColor="#60788D"
+        android:letterSpacing="0.15"
+        android:layout_marginTop="28dp" />
 
 </LinearLayout>

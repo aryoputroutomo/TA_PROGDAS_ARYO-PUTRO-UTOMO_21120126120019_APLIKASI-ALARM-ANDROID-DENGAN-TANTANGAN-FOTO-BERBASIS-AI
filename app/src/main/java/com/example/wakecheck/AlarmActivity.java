@@ -28,7 +28,6 @@ public class AlarmActivity extends AppCompatActivity {
                 }
         );
 
-        Button btnStopAlarm = findViewById(R.id.btnStopAlarm);
         Button btnStartMission = findViewById(R.id.btnStartMission);
 
         btnStartMission.setOnClickListener(v -> {
@@ -38,11 +37,6 @@ public class AlarmActivity extends AppCompatActivity {
             );
 
             missionLauncher.launch(intent);
-        });
-
-        btnStopAlarm.setOnClickListener(v -> {
-            stopAlarm();
-            finish();
         });
     }
 

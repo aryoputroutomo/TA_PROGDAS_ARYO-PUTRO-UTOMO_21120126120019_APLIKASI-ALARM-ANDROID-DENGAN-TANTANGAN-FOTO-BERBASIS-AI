@@ -12,10 +12,12 @@ import android.graphics.RectF;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
@@ -31,6 +33,7 @@ public class DetectionActivity extends AppCompatActivity {
 
     private ImageView ivDetectionPhoto;
     private TextView tvDetectionStatus;
+    private Button btnRetakeDetection;
 
     private String photoPath;
     private String missionTarget;
@@ -49,10 +52,29 @@ public class DetectionActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // BLOKIR TOMBOL BACK ANDROID
+        getOnBackPressedDispatcher().addCallback(
+                this,
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        Toast.makeText(
+                                DetectionActivity.this,
+                                "Selesaikan misi WakeCheck terlebih dahulu!",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                }
+        );
+
         setContentView(R.layout.activity_detection);
 
         ivDetectionPhoto = findViewById(R.id.ivDetectionPhoto);
         tvDetectionStatus = findViewById(R.id.tvDetectionStatus);
+        btnRetakeDetection = findViewById(R.id.btnRetakeDetection);
+
+        btnRetakeDetection.setVisibility(Button.GONE);
 
         photoPath = getIntent().getStringExtra("photoPath");
         missionTarget = getIntent().getStringExtra("missionTarget");
@@ -66,13 +88,29 @@ public class DetectionActivity extends AppCompatActivity {
                 MODE_PRIVATE
         );
 
+        // TOMBOL AMBIL FOTO KEMBALI
+        btnRetakeDetection.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    DetectionActivity.this,
+                    CameraActivity.class
+            );
+
+            intent.addFlags(
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP
+            );
+
+            startActivity(intent);
+            finish();
+        });
+
+        // MENERIMA HASIL MATH CHALLENGE
         mathChallengeLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
-                    if (result.getResultCode() == RESULT_OK) {
 
-                        // Math Challenge berhasil.
-                        // Teruskan keberhasilan ke Activity sebelumnya.
+                    if (result.getResultCode() == RESULT_OK) {
 
                         missionPrefs.edit()
                                 .remove(
@@ -85,6 +123,7 @@ public class DetectionActivity extends AppCompatActivity {
                         finish();
 
                     } else {
+
                         tvDetectionStatus.setText(
                                 "Math Challenge belum selesai.\n\n" +
                                         "Kamu masih bisa mencoba tantangan lagi."
@@ -112,10 +151,12 @@ public class DetectionActivity extends AppCompatActivity {
                 loadYOLOModel();
 
             } else {
+
                 tvDetectionStatus.setText("Foto tidak ditemukan.");
             }
 
         } else {
+
             tvDetectionStatus.setText("Tidak ada foto yang diterima.");
         }
     }
@@ -129,7 +170,9 @@ public class DetectionActivity extends AppCompatActivity {
                 yoloDetector = new YOLODetector(this);
 
                 runOnUiThread(() -> {
+
                     if (!isFinishing() && !isDestroyed()) {
+
                         tvDetectionStatus.setText(
                                 "Model YOLOv8n berhasil dimuat!\n\n" +
                                         "Memulai deteksi objek..."
@@ -142,7 +185,9 @@ public class DetectionActivity extends AppCompatActivity {
             } catch (Exception e) {
 
                 runOnUiThread(() -> {
+
                     if (!isFinishing() && !isDestroyed()) {
+
                         tvDetectionStatus.setText(
                                 "Gagal memuat model AI:\n" +
                                         e.getMessage()
@@ -250,6 +295,8 @@ public class DetectionActivity extends AppCompatActivity {
 
                         // TARGET DITEMUKAN
 
+                        btnRetakeDetection.setVisibility(Button.GONE);
+
                         missionPrefs.edit()
                                 .remove(
                                         MissionActivity.KEY_FAILED_PREFIX
@@ -282,7 +329,9 @@ public class DetectionActivity extends AppCompatActivity {
         } catch (Exception e) {
 
             runOnUiThread(() -> {
+
                 if (!isFinishing() && !isDestroyed()) {
+
                     tvDetectionStatus.setText(
                             "Deteksi gagal:\n" + e.getMessage()
                     );
@@ -309,6 +358,8 @@ public class DetectionActivity extends AppCompatActivity {
                 .apply();
 
         if (failedAttempts >= MAX_FAILED_ATTEMPTS) {
+
+            btnRetakeDetection.setVisibility(Button.GONE);
 
             tvDetectionStatus.setText(
                     "TARGET TIDAK DITEMUKAN.\n\n" +
@@ -337,12 +388,16 @@ public class DetectionActivity extends AppCompatActivity {
             int remainingAttempts =
                     MAX_FAILED_ATTEMPTS - failedAttempts;
 
-            tvDetectionStatus.append(
-                    "\n\nPercobaan gagal: " +
+            tvDetectionStatus.setText(
+                    "MISI BELUM BERHASIL.\n\n" +
+                            "Objek target belum ditemukan.\n\n" +
+                            "Percobaan gagal: " +
                             failedAttempts + "/" + MAX_FAILED_ATTEMPTS +
-                            "\nSilakan foto ulang." +
                             "\nKesempatan tersisa: " + remainingAttempts
             );
+
+            // TAMPILKAN TOMBOL FOTO ULANG
+            btnRetakeDetection.setVisibility(Button.VISIBLE);
         }
     }
 

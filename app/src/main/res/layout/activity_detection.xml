@@ -45,4 +45,16 @@
         android:gravity="center"
         android:padding="12dp" />
 
+    <Button
+        android:id="@+id/btnRetakeDetection"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="AMBIL FOTO KEMBALI"
+        android:textColor="#101820"
+        android:textStyle="bold"
+        android:textSize="14sp"
+        android:backgroundTint="#55D6E8"
+        android:layout_marginTop="12dp"
+        android:visibility="gone" />
+
 </LinearLayout>

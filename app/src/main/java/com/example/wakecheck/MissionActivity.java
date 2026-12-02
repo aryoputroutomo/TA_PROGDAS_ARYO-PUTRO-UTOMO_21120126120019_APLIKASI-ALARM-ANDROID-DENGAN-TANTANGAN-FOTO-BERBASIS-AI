@@ -7,7 +7,9 @@ import android.content.SharedPreferences;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
@@ -41,7 +43,23 @@ public class MissionActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Mengunci tombol Back Android
+        getOnBackPressedDispatcher().addCallback(
+                this,
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        Toast.makeText(
+                                MissionActivity.this,
+                                "Selesaikan seluruh misi WakeCheck!",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                }
+        );
+
         WindowCompat.enableEdgeToEdge(getWindow());
+
         setContentView(R.layout.activity_mission);
 
         missionPrefs = getSharedPreferences(
@@ -76,7 +94,7 @@ public class MissionActivity extends AppCompatActivity {
         Button btnTakePhoto =
                 findViewById(R.id.btnTakePhoto);
 
-        // Tombol stop disembunyikan
+        // Tombol Stop Alarm tetap disembunyikan
         btnStopAlarm.setVisibility(View.GONE);
 
         // Membuat antrean misi
@@ -148,8 +166,7 @@ public class MissionActivity extends AppCompatActivity {
         // Menghitung nomor misi berdasarkan isi Queue
         missionNumber = TOTAL_MISSIONS - missionQueue.size() + 1;
 
-        // Pastikan penghitung tersedia untuk target ini.
-        // Jika target baru, mulai dari nol.
+        // Memastikan penghitung tersedia untuk target ini
         String activeTarget = missionPrefs.getString(
                 "active_target",
                 ""
